@@ -1,0 +1,39 @@
+services:
+  gradio:
+    image: kechiro/hunyuan3d-2.1-cachedstart:latest
+    container_name: hunyuan3d-gradio
+    runtime: nvidia
+    env_file: .env
+    ports:
+      - "${GRADIO_PORT}:8080"
+    volumes:
+      - model_cache:/workspace/model_cache
+    command: python3 gradio_app.py
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  api:
+    image: kechiro/hunyuan3d-2.1-cachedstart:latest
+    container_name: hunyuan3d-api
+    runtime: nvidia
+    env_file: .env
+    ports:
+      - "${API_PORT}:8081"
+    volumes:
+      - model_cache:/workspace/model_cache
+    command: python3 api_server.py
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  model_cache:
