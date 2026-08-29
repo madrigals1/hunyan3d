@@ -1,15 +1,22 @@
 services:
   gradio:
-    image: kechiro/hunyuan3d-2.1-cachedstart:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hunyuan3d-2.1-blackwell:local
     container_name: hunyuan3d-gradio
     runtime: nvidia
     env_file: .env
+    environment:
+      - HF_HOME=/root/.cache/huggingface
+      - HY3DGEN_MODELS=/root/.cache/hy3dgen
     ports:
       - "${GRADIO_PORT}:8080"
     volumes:
-      - model_cache:/workspace/model_cache
-      - hy3dgen_cache:/root/.cache/hy3dgen
-    command: python3 gradio_app.py
+      - hf_cache:/root/.cache
+      - u2net_cache:/root/.u2net
+      - gradio_cache:/workspace/Hunyuan3D-2.1/gradio_cache
+    command: python3 gradio_app.py --port 8080 --cache-path /workspace/Hunyuan3D-2.1/gradio_cache
     deploy:
       resources:
         reservations:
@@ -19,16 +26,23 @@ services:
               capabilities: [gpu]
 
   api:
-    image: kechiro/hunyuan3d-2.1-cachedstart:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hunyuan3d-2.1-blackwell:local
     container_name: hunyuan3d-api
     runtime: nvidia
     env_file: .env
+    environment:
+      - HF_HOME=/root/.cache/huggingface
+      - HY3DGEN_MODELS=/root/.cache/hy3dgen
     ports:
       - "${API_PORT}:8081"
     volumes:
-      - model_cache:/workspace/model_cache
-      - hy3dgen_cache:/root/.cache/hy3dgen
-    command: python3 api_server.py
+      - hf_cache:/root/.cache
+      - u2net_cache:/root/.u2net
+      - gradio_cache:/workspace/Hunyuan3D-2.1/gradio_cache
+    command: python3 api_server.py --port 8081 --cache-path /workspace/Hunyuan3D-2.1/gradio_cache
     deploy:
       resources:
         reservations:
@@ -38,5 +52,6 @@ services:
               capabilities: [gpu]
 
 volumes:
-  model_cache:
-  hy3dgen_cache:
+  hf_cache:
+  u2net_cache:
+  gradio_cache:
